@@ -10,9 +10,7 @@ API_URL = os.environ.get("API_URL", "http://api:8000")
 st.set_page_config(page_title="Controle Financeiro", layout="wide")
 st.title("💰 Controle de Orçamento Doméstico")
 
-# ==========================================
 # FUNÇÕES AUXILIARES
-# ==========================================
 @st.cache_data(ttl=300)
 def carregar_transacoes():
     r = requests.get(f"{API_URL}/transacoes")
@@ -37,24 +35,18 @@ def excluir_transacao(id):
     r = requests.delete(f"{API_URL}/transacoes/{id}")
     return r.status_code == 200
 
-# ==========================================
 # BLOCO PRINCIPAL
-# ==========================================
 try:
     st.sidebar.button("🔄 Atualizar Dados", on_click=lambda: st.cache_data.clear())
     df = carregar_transacoes()
     tab1, tab2 = st.tabs(["📊 Resumo Financeiro", "➕ Nova / Editar Transação"])
 
-    # ==========================================
     # ABA 1 - RESUMO FINANCEIRO
-    # ==========================================
     with tab1:
         st.subheader("Visão Geral do Orçamento")
 
         if not df.empty:
-            # ==========================================
             # FILTROS
-            # ==========================================
             st.markdown("### 🔍 Filtros")
             col_f1, col_f2, col_f3 = st.columns(3)
 
@@ -90,9 +82,7 @@ try:
             col2.metric("Saídas", f"R$ {total_saidas:,.2f}")
             col3.metric("Saldo", f"R$ {saldo:,.2f}")
 
-            # ==========================================
             # GRÁFICOS
-            # ==========================================
             graf = df_filtrado.groupby(["categoria", "tipo"])["valor"].sum().reset_index()
             if not graf.empty:
                 fig_bar = px.bar(graf, x="categoria", y="valor", color="tipo", barmode="group",
@@ -120,15 +110,11 @@ try:
                                labels={"mes": "Mês", "value": "Valor (R$)", "variable": "Tipo"})
             st.plotly_chart(fig_line, use_container_width=True)
 
-            # ==========================================
             # CONFIRMAÇÃO DE EXCLUSÃO
-            # ==========================================
             if "confirmar_exclusao" not in st.session_state:
                 st.session_state["confirmar_exclusao"] = None
 
-            # ==========================================
             # TABELA COM EDIÇÃO E EXCLUSÃO
-            # ==========================================
             st.markdown("### 🧾 Histórico de Transações")
 
             for _, row in df_filtrado.sort_values(by="data", ascending=False).iterrows():
@@ -149,9 +135,7 @@ try:
                     st.session_state["confirmar_exclusao"] = row.to_dict()
                     st.rerun()
 
-            # ==========================================
             # CONFIRMAÇÃO VISUAL
-            # ==========================================
             if st.session_state["confirmar_exclusao"]:
                 trans = st.session_state["confirmar_exclusao"]
                 st.warning(f"Tem certeza que deseja excluir **{trans['descricao']}** (R$ {trans['valor']:.2f})?")
@@ -169,9 +153,7 @@ try:
         else:
             st.info("Nenhuma transação encontrada. Adicione a primeira na aba ao lado 👈")
 
-    # ==========================================
     # ABA 2 - NOVA OU EDITAR TRANSAÇÃO
-    # ==========================================
     with tab2:
         if "editando" in st.session_state:
             st.subheader("✏️ Editar Transação")
